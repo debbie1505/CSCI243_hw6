@@ -196,6 +196,7 @@ String str_substring( const String str, int start, int end){
     while(start <= end) {
         newString->content[i] = str->content[start];
         start++;
+        i++;
     }
 
     return newString;
