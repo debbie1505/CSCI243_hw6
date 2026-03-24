@@ -1,12 +1,13 @@
+#include "String.h"
+#include <stdlib.h>
+#include <assert.h>
+
 struct string_s {
     size_t cap;
     size_t len;
     unsigned char *content;
-}
+};
 
-#include "String.h"
-#include <stdlib.h>
-#include <assert.h>
 String str_create ( size_t capacity, size_t length, const unsigned char *data){
     String myString = NULL;
 
@@ -27,13 +28,13 @@ String str_create ( size_t capacity, size_t length, const unsigned char *data){
     }
 
     if (length == 0 || data == NULL) {
-        *content = ' ';
+        myString->content = '\0';
     }
 
     myString->len = length;
     
     myString->content = malloc(sizeof(capacity));
-    for (int i = 0; i < myString->len; i++){
+    for (size_t i = 0; i < myString->len; i++){
         myString->content[i] = data[i];
     }
 
@@ -56,11 +57,11 @@ char *str_to_c(const String str){
 
     assert( data != NULL );
     
-    for (int i = 0; i < str->len + 1; i++){
+    for (size_t i = 0; i < str->len + 1; i++){
         data[i] = str->content[i];
     }
 
-    data[str->len] = "\0";
+    data[str->len] = '\0';
     return data;
 }
 
@@ -78,19 +79,21 @@ String str_reverse( const String str){
     // @exception
     assert( reverse_str != NULL );
 
-    reverse->cap = str->cap;
-    reverse->len = str->len;
+    reverse_str->cap = str->cap;
+    reverse_str->len = str->len;
 
     int curr_last_i = str->len - 1;
     
-    char *reverse_str = malloc(sizeof(str->cap));
+    unsigned char *reverse_str_content = malloc(sizeof(str->cap));
 
-    for ( int i = 0; i < str->len; i++){
-        reverse_str[i] = str->content[curr_last_i];
+    for ( size_t i = 0; i < str->len; i++){
+        reverse_str_content[i] = str->content[curr_last_i];
         curr_last_i--;
     }
 
-    str->content = reverse_str;
+    reverse_str->content = reverse_str_content;
+
+    return reverse_str;
 
 }
 
@@ -101,7 +104,7 @@ size_t str_copy( String dst, const String src){
         dst->cap = src->cap;
     }
     size_t count_copy = 0;
-    for (int i = 0; i < src->len; i++){
+    for (size_t i = 0; i < src->len; i++){
         dst->content[i] = src->content[i];
         count_copy++;
     }
@@ -112,27 +115,42 @@ size_t str_copy( String dst, const String src){
 
 size_t str_concat( String dst, const String src){
     assert ( src != NULL && dst != NULL );
+    
+    int start_index_dst = dst->len;
+    int len_new_str = start_index_dst + src->len;
+    int cap_new_str = len_new_str * 2;
+    //reallocated/resize dst->content to fit the new string
+    dst->content = realloc(dst->content, cap_new_str); 
 
-    int start_index_dst = src->len;
-    int last_index_dst = dst->len - 1 + last_index;
-    size_t count_concat = dst->len;
+    //update the new values of cap and len for the dst String
+    dst->cap = cap_new_str;
 
-    for ( int i = start_index_dst, j = 0; i < last_index_dst, j < src->len; i++, j++){
-        dst->content[i] = src[j];
-        count_concat++;
+    //initialize count_concat with the length of the original dst content
+    // to confirm that we get the actual amount of char append to dst's content
+    size_t count_concat = start_index_dst;
+
+    size_t j = 0;
+    for ( int i = start_index_dst; i < len_new_str; i++){
+        if ( j < src->len ){
+             dst->content[i] = src->content[j];
+             count_concat++;
+             j++;
+        }
     }
     
+    // dst->len is updated to whatever amount of char + the previous len of dst's content
+    dst->len = count_concat;
     return count_concat;
 
 }
 
 int int_val_str(const String str){
-    int int_val_str = 0;
-    for ( int i = 0; i < str->len; i++){
-        int_val_str += (int) str[i];
+    int int_val = 0;
+    for ( size_t i = 0; i < str->len; i++){
+        int_val += (int) str->content[i];
     }
 
-    return int_val_str;
+    return int_val;
 }
 
 
@@ -150,14 +168,19 @@ int str_char_at( const String str, int index){
 
     int i;
     if (index < 0){
-        i = str-len - index;
+        i = ( int )str->len + index;
+    } else {
+        i = index;
     }
-    i = index;
 
-    return (int) str->content[i];
+    if (i < 0 || (size_t) i >= str->len) {
+        return STR_ERROR;
+    }
+
+    return ( int )( unsigned char ) str->content[i];
 }
 
-int str_substring( const String str, int start, int end){
+String str_substring( const String str, int start, int end){
     String newString = NULL;
     newString = malloc(sizeof(struct string_s));
 
@@ -165,13 +188,13 @@ int str_substring( const String str, int start, int end){
 
     newString->cap = str->cap;
     newString->len = end - start + 1;
-    newString->content = NULL
+    newString->content = NULL;
     newString->content = malloc(sizeof(newString->cap));
     
 
     int i = 0;
     while(start <= end) {
-        newString->content[i] = str[start];
+        newString->content[i] = str->content[start];
         start++;
     }
 
