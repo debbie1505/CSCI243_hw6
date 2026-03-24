@@ -6,15 +6,14 @@ struct string_s {
 
 #include "String.h"
 #include <stdlib.h>
-
+#include <assert.h>
 String str_create ( size_t capacity, size_t length, const unsigned char *data){
     String myString = NULL;
 
     myString = malloc(sizeof(struct string_s));
-    if (myString == NULL){
-        fprintf(stderr, "space for String cannot be allocated");
-        return STR_ERROR;
-    }
+
+    assert( myString != NULL );
+
     if (capacity == 0) {
         myString->cap = 0;
         myString->len = 0;
@@ -42,23 +41,20 @@ String str_create ( size_t capacity, size_t length, const unsigned char *data){
 }
 
 void str_destroy ( String str){
-    if (str == NULL) return;
+    assert( str != NULL );
 
     if (str->content != NULL){
-        free(sstr->content);
+        free(str->content);
     }
 
-    free(str)
+    free(str);
 }
 
 char *str_to_c(const String str){
     char * data = NULL;
     data = malloc(sizeof(str->len + 1));
 
-    if (data == NULL){
-        fprintf(stderr, "space for data cannot be allocated");
-        return STR_ERROR;
-    }
+    assert( data != NULL );
     
     for (int i = 0; i < str->len + 1; i++){
         data[i] = str->content[i];
@@ -73,13 +69,15 @@ size_t str_length( const String str){
 }
 
 String str_reverse( const String str){
+    // @pre
+    assert( str != NULL);
+
     String reverse_str = NULL;
     reverse_str = malloc(sizeof(struct string_s));
+    
+    // @exception
+    assert( reverse_str != NULL );
 
-    if (reverse_str == NULL){
-        fprintf(stderr, "space for String cannot be allocated");
-        return STR_ERROR;
-    }
     reverse->cap = str->cap;
     reverse->len = str->len;
 
@@ -97,9 +95,8 @@ String str_reverse( const String str){
 }
 
 size_t str_copy( String dst, const String src){
-    if (src == NULL){
-        return;
-    }
+    assert (src != NULL);
+
     if (dst->cap < src->cap){
         dst->cap = src->cap;
     }
@@ -114,9 +111,7 @@ size_t str_copy( String dst, const String src){
 }
 
 size_t str_concat( String dst, const String src){
-    if ( src == NULL || dst == NULL){
-        return;
-    }
+    assert ( src != NULL && dst != NULL );
 
     int start_index_dst = src->len;
     int last_index_dst = dst->len - 1 + last_index;
@@ -142,9 +137,7 @@ int int_val_str(const String str){
 
 
 int str_compare (const String str1, const String str2){
-    if ( str1 == NULL || str2 == NULL){
-        return;
-    }
+    assert ( str1 != NULL && str2 != NULL);
 
     int int_val_str1 = int_val_str(str1);
     int int_val_str2 = int_val_str(str2);
@@ -153,9 +146,8 @@ int str_compare (const String str1, const String str2){
 }
 
 int str_char_at( const String str, int index){
-    if (str == NULL){
-        return;
-    }
+    assert( str != NULL );
+
     int i;
     if (index < 0){
         i = str-len - index;
@@ -168,17 +160,15 @@ int str_char_at( const String str, int index){
 int str_substring( const String str, int start, int end){
     String newString = NULL;
     newString = malloc(sizeof(struct string_s));
-    
-    if (newString == NULL){
-        fprintf(stderr, "Space cannot be allocated for newString");
-        return STR_ERR;
-    }
+
+    assert ( str != NULL );
 
     newString->cap = str->cap;
     newString->len = end - start + 1;
     newString->content = NULL
     newString->content = malloc(sizeof(newString->cap));
     
+
     int i = 0;
     while(start <= end) {
         newString->content[i] = str[start];
