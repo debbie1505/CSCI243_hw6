@@ -9,36 +9,32 @@ struct string_s {
 };
 
 String str_create ( size_t capacity, size_t length, const unsigned char *data){
-    String myString = NULL;
-
-    myString = malloc(sizeof(struct string_s));
-
-    assert( myString != NULL );
-
-    if (capacity == 0) {
-        myString->cap = 0;
-        myString->len = 0;
-    }
-
-    if (capacity > 0) {
-        if (capacity > length) 
-            myString->cap = capacity;
-        else 
-            myString->cap = length;
-    }
-
-    if (length == 0 || data == NULL) {
-        myString->content = '\0';
-    }
-
-    myString->len = length;
+    String myString = malloc(sizeof(struct string_s));
     
-    myString->content = malloc(sizeof(capacity));
-    for (size_t i = 0; i < myString->len; i++){
-        myString->content[i] = data[i];
+    // assert space is allocated for myString
+    assert( myString != NULL );
+    
+    //Conditions for what cap will be
+    myString->cap = (capacity > length ) ? capacity : length;
+    
+    //Condition for what length will be
+    if (data == NULL || length == 0 ) {
+        myString->len = 0;
+    } else {
+        myString->len = length;
     }
 
-   return myString;
+    myString->content = malloc(myString->cap + 1);
+
+    if (length > 0) {
+         for (size_t i = 0; i < myString->len; i++){
+             myString->content[i] = data[i];
+         }
+     }
+
+     myString->content[myString->len] = '\0';
+
+     return myString;
 }
 
 void str_destroy ( String str){
@@ -49,17 +45,19 @@ void str_destroy ( String str){
     }
 
     free(str);
+    str = NULL;
 }
 
 char *str_to_c(const String str){
     char * data = NULL;
-    data = malloc(sizeof(str->len + 1));
+    data = malloc(str->cap + 1);
 
     assert( data != NULL );
     
     for (size_t i = 0; i < str->len + 1; i++){
         data[i] = str->content[i];
     }
+
 
     data[str->len] = '\0';
     return data;
@@ -72,42 +70,47 @@ size_t str_length( const String str){
 String str_reverse( const String str){
     // @pre
     assert( str != NULL);
-
-    String reverse_str = NULL;
-    reverse_str = malloc(sizeof(struct string_s));
-    
-    // @exception
-    assert( reverse_str != NULL );
-
-    reverse_str->cap = str->cap;
-    reverse_str->len = str->len;
-
-    int curr_last_i = str->len - 1;
-    
-    unsigned char *reverse_str_content = malloc(sizeof(str->cap));
-
-    for ( size_t i = 0; i < str->len; i++){
-        reverse_str_content[i] = str->content[curr_last_i];
-        curr_last_i--;
+    if (str->content == NULL){
+        return NULL;
     }
-
-    reverse_str->content = reverse_str_content;
-
+    
+    String reverse_str = str_create(str->cap, str->len, NULL);
+    for ( size_t i = 0; i < str->len; i++){
+        reverse_str->content[i] = str->content[str->len - 1 - i];
+    }
+    reverse_str->content[str->len] = '\0';
+    reverse_str->len = str->len;
+    
     return reverse_str;
 
 }
 
 size_t str_copy( String dst, const String src){
     assert (src != NULL);
+    
+    if ( dst == src ) return dst->len;
 
-    if (dst->cap < src->cap){
+    unsigned char *new_content = realloc(dst->content, src->cap + 1);
+    if(new_content == NULL) {
+        return 0;
+    }
+    
+    dst->content = new_content;
+    if (dst->cap < src->len){
         dst->cap = src->cap;
     }
+    dst->content = new_content;
     size_t count_copy = 0;
-    for (size_t i = 0; i < src->len; i++){
-        dst->content[i] = src->content[i];
-        count_copy++;
+    
+    if ( src->len > 0){
+        for (size_t i = 0; i < src->len; i++){
+            dst->content[i] = src->content[i];
+            count_copy++;
+        }
     }
+    
+    dst->len = src->len;
+    dst->content[dst->len] = '\0';
 
     return count_copy;
 
@@ -181,24 +184,23 @@ int str_char_at( const String str, int index){
 }
 
 String str_substring( const String str, int start, int end){
-    String newString = NULL;
-    newString = malloc(sizeof(struct string_s));
-
     assert ( str != NULL );
-
-    newString->cap = str->cap;
-    newString->len = end - start + 1;
-    newString->content = NULL;
-    newString->content = malloc(sizeof(newString->cap));
-    
-
-    int i = 0;
-    while(start <= end) {
-        newString->content[i] = str->content[start];
-        start++;
-        i++;
+ 
+    if (start < 0){
+        start += (int)str->len;
     }
-
+    if (end < 0) {
+        end += (int)str->len;
+    }
+    
+    size_t new_len = end - start + 1;
+    String newString = str_create(str->cap, new_len, NULL);
+    
+    for ( size_t i = 0; i < new_len; i++){
+        newString->content[i] = str->content[start + i];
+    }
+    newString->len = new_len;
+    newString->content[new_len] = '\0';
     return newString;
 }
 
