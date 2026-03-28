@@ -1,0 +1,29 @@
+commit 0573b2b7e03236c3e08b729a6741e909acb12a8d
+Author: Taiwo Omoya <taiwoomoya272@gmail.com>
+Date:   Fri Mar 27 19:49:32 2026 -0400
+
+    fixed the error that was originating from str_substring(..)
+
+commit e7bb625e991e4368b2214e1c6fd8bd90384d3272
+Author: Taiwo Omoya <taiwoomoya272@gmail.com>
+Date:   Tue Mar 24 13:28:24 2026 -0400
+
+    fixed str_substring()
+
+commit 25be4da1d037ff947446786f27c15653608606cd
+Author: Taiwo Omoya <taiwoomoya272@gmail.com>
+Date:   Tue Mar 24 13:20:57 2026 -0400
+
+    created a test_string.c to test each function and fixed the str_char_at() and str_concat() function
+
+commit 8377dc04d50db7d5c7d22ffeb4167322d1e169de
+Author: Taiwo Omoya <taiwoomoya272@gmail.com>
+Date:   Tue Mar 24 11:40:19 2026 -0400
+
+    replace existing error handling with using assert
+
+commit 77604293f2eef4d8958db5958db7ec3ab9900cf8
+Author: Taiwo Omoya <taiwoomoya272@gmail.com>
+Date:   Tue Mar 24 11:24:31 2026 -0400
+
+    initial draft of all the implementations'
